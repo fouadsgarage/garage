@@ -238,6 +238,17 @@ main article .welcome-message p {
 .workout-create input[type="date"] { flex: 0 0 160px; }
 .workout-create input[type="number"] { flex: 0 0 100px; }
 
+.workout-create input[type="date"],
+.workout-create input[type="number"],
+.workout-filters input[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.workout-create input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+}
+
 .workout-create input::placeholder,
 .workout-filters input::placeholder { color: var(--text-4); }
 
@@ -660,9 +671,13 @@ footer p a {
         flex-direction: column;
     }
 
+    .workout-create input,
     .workout-create input[type="date"],
     .workout-create input[type="number"],
+    .workout-filters input,
+    .workout-filters input[type="search"],
     .workout-filters select {
+        width: 100%;
         flex: 0 0 auto;
     }
 
