@@ -4,7 +4,6 @@
     color-scheme: light;
 
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
     --bg: #fafafa;
     --surface: #ffffff;
@@ -16,7 +15,6 @@
     --text-2: #52525b;
     --text-3: #71717a;
     --text-4: #a1a1aa;
-    --faint: #d4d4d8;
 
     --ink: #18181b;
     --ink-hover: #3f3f46;
@@ -27,12 +25,6 @@
 
     --accent: #4f7bff;
     --accent-ring: rgba(79, 123, 255, 0.16);
-    --accent-soft: #f0f5ff;
-    --accent-border: #d3e0ff;
-
-    --green: #22c55e;
-    --green-text: #15803d;
-    --green-soft: #f0fdf4;
 
     --red-text: #c93030;
     --red-solid: #dc3a3a;
@@ -40,7 +32,6 @@
     --red-soft: #fef5f5;
     --red-border: #f5b5b5;
 
-    --shadow-card: 0 4px 12px -4px rgba(9, 9, 11, 0.1);
     --shadow-pop: 0 24px 48px -12px rgba(9, 9, 11, 0.25);
     --shadow-toast: 0 8px 24px -6px rgba(9, 9, 11, 0.35);
 
@@ -65,7 +56,6 @@
     --text-2: #a1a1aa;
     --text-3: #8b8b94;
     --text-4: #66666e;
-    --faint: #3a3a41;
 
     --ink: #f4f4f5;
     --ink-hover: #d4d4d8;
@@ -76,11 +66,6 @@
 
     --accent: #7a9cff;
     --accent-ring: rgba(122, 156, 255, 0.22);
-    --accent-soft: rgba(122, 156, 255, 0.1);
-    --accent-border: rgba(122, 156, 255, 0.3);
-
-    --green-text: #4ade80;
-    --green-soft: rgba(34, 197, 94, 0.1);
 
     --red-text: #f87171;
     --red-solid: #dc3a3a;
@@ -88,7 +73,6 @@
     --red-soft: rgba(248, 113, 113, 0.1);
     --red-border: rgba(248, 113, 113, 0.3);
 
-    --shadow-card: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
     --shadow-pop: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
     --shadow-toast: 0 8px 24px -6px rgba(0, 0, 0, 0.6);
 }
@@ -120,7 +104,6 @@ body {
 .dp-flex { display: flex; }
 .ai-center { align-items: center; }
 .jc-center { justify-content: center; }
-.jc-between { justify-content: space-between; }
 
 a:focus-visible,
 button:focus-visible,
@@ -157,6 +140,24 @@ header .brandmark h1 {
     letter-spacing: -0.02em;
 }
 
+header .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    padding: 7px;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background-color var(--ease), color var(--ease);
+}
+
+header .menu-toggle .icon-close { display: none; }
+header.menu-open .menu-toggle .icon-open { display: none; }
+header.menu-open .menu-toggle .icon-close { display: block; }
+
 header nav {
     display: flex;
     align-items: center;
@@ -165,11 +166,16 @@ header nav {
 }
 
 header nav button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     padding: 7px;
     background-color: transparent;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
     transition: background-color var(--ease), color var(--ease);
 }
@@ -181,6 +187,7 @@ header nav button svg {
     transition: color var(--ease);
 }
 
+header nav button .nav-label { display: none; }
 header nav button .icon-moon { display: none; }
 :root[data-theme="dark"] header nav button .icon-sun { display: none; }
 :root[data-theme="dark"] header nav button .icon-moon { display: block; }
@@ -564,7 +571,8 @@ footer p a {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    header nav button:hover {
+    header nav button:hover,
+    header .menu-toggle:hover {
         background-color: var(--muted);
         color: var(--text);
     }
@@ -612,15 +620,36 @@ footer p a {
 @media (hover: none) and (pointer: coarse) {
     :root { --control-h: 44px; }
     header nav button { padding: 11px; }
+    header .menu-toggle { padding: 11px; }
     .btn-row { padding: 9px 14px; }
 }
 
 @media (max-width: 640px) {
     :root { --gutter: 16px; }
 
-    header { flex-wrap: wrap; gap: 8px; }
+    header { flex-wrap: wrap; }
     header .brandmark { margin: 0; }
-    header nav { flex-wrap: wrap; margin-left: 0; }
+    header .menu-toggle { display: flex; }
+
+    header nav {
+        display: none;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        margin: 12px 0 0 0;
+        padding: 10px 0 0 0;
+        border-top: 1px solid var(--border);
+    }
+
+    header.menu-open nav { display: flex; }
+
+    header nav button {
+        justify-content: flex-start;
+        padding: 11px 12px;
+    }
+
+    header nav button .nav-label { display: inline; }
 
     main article { padding-top: 28px; }
     main article .welcome-message p { font-size: 20px; }
