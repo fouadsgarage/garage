@@ -804,6 +804,17 @@ main article .tasks-board .task-create input[name="weight"] {
     flex: 0 0 110px;
 }
 
+main article .tasks-board .task-create input[type="number"],
+main article .tasks-board .task-extra input[type="date"],
+main article .tasks-board .task-filters input[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+main article .tasks-board .task-extra input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+}
+
 main article .tasks-board .task-create input::placeholder {
     color: var(--text-4);
 }
@@ -1555,11 +1566,16 @@ footer p a {
         flex-direction: column;
     }
 
+    main article .tasks-board .task-create input,
     main article .tasks-board .task-create input[name="title"],
     main article .tasks-board .task-create input[name="weight"],
+    main article .tasks-board .task-create select,
+    main article .tasks-board .task-extra input,
     main article .tasks-board .task-extra input[type="date"],
     main article .tasks-board .task-extra select,
+    main article .tasks-board .task-filters input,
     main article .tasks-board .task-filters select {
+        width: 100%;
         flex: 0 0 auto;
     }
 
