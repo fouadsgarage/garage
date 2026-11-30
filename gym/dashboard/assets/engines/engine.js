@@ -7,9 +7,13 @@
     const FILE_VERSION = 1;
 
     const $ = (sel, root = document) => root.querySelector(sel);
-    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    const mobileView = window.matchMedia('(max-width: 640px)');
 
     const els = {
+        header: $('header'),
+        menuToggle: $('#menu-toggle'),
+        siteNav: $('#site-nav'),
         form: $('#create-form'),
         name: $('#name'),
         date: $('#date'),
@@ -73,6 +77,18 @@
             if (day) localStorage.setItem(DAY_KEY, day);
             else localStorage.removeItem(DAY_KEY);
         } catch (e) {}
+    }
+
+    function setMenu(open) {
+        if (!els.header || !els.menuToggle) return;
+
+        els.header.classList.toggle('menu-open', open);
+        els.menuToggle.setAttribute('aria-expanded', String(open));
+        els.menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+
+    function menuIsOpen() {
+        return els.header ? els.header.classList.contains('menu-open') : false;
     }
 
     function showToast(msg) {
@@ -549,6 +565,18 @@
         applyTheme(current === 'dark' ? 'light' : 'dark');
     }
 
+    function handleMenuToggle() {
+        setMenu(!menuIsOpen());
+    }
+
+    function handleDocumentClick(e) {
+        if (menuIsOpen() && !els.header.contains(e.target)) setMenu(false);
+    }
+
+    function handleMobileChange(e) {
+        if (!e.matches) setMenu(false);
+    }
+
     function handleDialogClick(e) {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
@@ -572,13 +600,27 @@
         els.resetBtn.addEventListener('click', handleReset);
         els.themeToggle.addEventListener('click', handleThemeToggle);
 
+        if (els.menuToggle && els.siteNav) {
+            els.menuToggle.addEventListener('click', handleMenuToggle);
+            document.addEventListener('click', handleDocumentClick);
+            mobileView.addEventListener('change', handleMobileChange);
+        }
+
         if (els.dialog) {
             els.dialog.addEventListener('click', handleDialogClick);
             els.dialog.addEventListener('cancel', handleDialogCancel);
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && editingId) {
+            if (e.key !== 'Escape') return;
+
+            if (menuIsOpen()) {
+                setMenu(false);
+                els.menuToggle.focus();
+                return;
+            }
+
+            if (editingId) {
                 resetForm();
                 els.name.blur();
             }

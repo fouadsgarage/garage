@@ -1,6 +1,11 @@
 const THEME_KEY = 'garage-theme';
+const MOBILE_QUERY = '(max-width: 640px)';
+const header = document.querySelector('header');
 const themeToggle = document.getElementById('theme-toggle');
+const menuToggle = document.getElementById('menu-toggle');
+const siteNav = document.getElementById('site-nav');
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const mobileView = window.matchMedia(MOBILE_QUERY);
 
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -21,6 +26,18 @@ function storedTheme() {
     }
 }
 
+function setMenu(open) {
+    if (!header || !menuToggle) return;
+
+    header.classList.toggle('menu-open', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+}
+
+function menuIsOpen() {
+    return header ? header.classList.contains('menu-open') : false;
+}
+
 applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
 if (themeToggle) {
@@ -31,6 +48,31 @@ if (themeToggle) {
         try {
             localStorage.setItem(THEME_KEY, next);
         } catch (err) {}
+    });
+}
+
+if (menuToggle && siteNav) {
+    menuToggle.addEventListener('click', () => {
+        setMenu(!menuIsOpen());
+    });
+
+    siteNav.addEventListener('click', (e) => {
+        if (e.target.closest('a')) setMenu(false);
+    });
+
+    document.addEventListener('click', (e) => {
+        if (menuIsOpen() && !header.contains(e.target)) setMenu(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menuIsOpen()) {
+            setMenu(false);
+            menuToggle.focus();
+        }
+    });
+
+    mobileView.addEventListener('change', (e) => {
+        if (!e.matches) setMenu(false);
     });
 }
 

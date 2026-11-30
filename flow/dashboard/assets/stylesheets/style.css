@@ -193,6 +193,32 @@ header .brandmark h1 {
     letter-spacing: -0.02em;
 }
 
+header .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    padding: 7px;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background-color var(--ease), color var(--ease);
+}
+
+header .menu-toggle .icon-close {
+    display: none;
+}
+
+header.menu-open .menu-toggle .icon-open {
+    display: none;
+}
+
+header.menu-open .menu-toggle .icon-close {
+    display: block;
+}
+
 header nav {
     display: flex;
     align-items: center;
@@ -202,6 +228,8 @@ header nav {
 
 header nav a,
 header nav button {
+    display: flex;
+    align-items: center;
     gap: 6px;
     text-decoration: none;
     color: var(--text-2);
@@ -229,6 +257,10 @@ header nav a#back-btn {
 
 header nav button {
     padding: 7px;
+}
+
+header nav button .nav-label {
+    display: none;
 }
 
 header nav button .icon-moon {
@@ -1305,7 +1337,8 @@ footer p a {
 
 @media (hover: hover) and (pointer: fine) {
     header nav a:hover,
-    header nav button:hover {
+    header nav button:hover,
+    header .menu-toggle:hover {
         background-color: var(--muted);
         color: var(--text);
     }
@@ -1410,6 +1443,10 @@ footer p a {
         padding: 11px;
     }
 
+    header .menu-toggle {
+        padding: 11px;
+    }
+
     main article .tasks-board .board-columns .column .task-card .btn-start,
     main article .tasks-board .board-columns .column .task-card .btn-success,
     main article .tasks-board .board-columns .column .task-card .btn-back,
@@ -1463,16 +1500,39 @@ footer p a {
 
     header {
         flex-wrap: wrap;
-        gap: 8px;
     }
 
     header .brandmark {
         margin: 0;
     }
 
+    header .menu-toggle {
+        display: flex;
+    }
+
     header nav {
-        flex-wrap: wrap;
-        margin-left: 0;
+        display: none;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        margin: 12px 0 0 0;
+        padding: 10px 0 0 0;
+        border-top: 1px solid var(--border);
+    }
+
+    header.menu-open nav {
+        display: flex;
+    }
+
+    header nav a,
+    header nav button {
+        justify-content: flex-start;
+        padding: 11px 12px;
+    }
+
+    header nav button .nav-label {
+        display: inline;
     }
 
     main article {
