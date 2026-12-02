@@ -38,30 +38,88 @@ const THEME_KEY = 'garage-flow-theme';
 const themeToggle = document.getElementById('theme-toggle');
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 
+const THEMES = {
+    dark: {
+        label: 'Dark',
+        mode: 'dark',
+        swatchBg: '#0b0b0d',
+        swatchText: '#f2f2f2',
+        colors: ['#58a6ff', '#bc8cff', '#3fb950', '#f778ba', '#ffa657']
+    },
+    light: {
+        label: 'Light',
+        mode: 'light',
+        swatchBg: '#fafafa',
+        swatchText: '#1a1a1a',
+        colors: ['#0969da', '#8250df', '#1a7f37', '#bf3989', '#bc4c00']
+    },
+    dracula: {
+        label: 'Dracula',
+        mode: 'dark',
+        swatchBg: '#282a36',
+        swatchText: '#f8f8f2',
+        colors: ['#8be9fd', '#50fa7b', '#ffb86c', '#ff79c6', '#bd93f9']
+    },
+    nord: {
+        label: 'Nord',
+        mode: 'dark',
+        swatchBg: '#2e3440',
+        swatchText: '#eceff4',
+        colors: ['#88c0d0', '#81a1c1', '#5e81ac', '#a3be8c', '#ebcb8b']
+    },
+    monokai: {
+        label: 'Monokai',
+        mode: 'dark',
+        swatchBg: '#272822',
+        swatchText: '#f8f8f2',
+        colors: ['#f92672', '#a6e22e', '#66d9ef', '#fd971f', '#ae81ff']
+    },
+    'solarized-dark': {
+        label: 'Solarized Dark',
+        mode: 'dark',
+        swatchBg: '#002b36',
+        swatchText: '#93a1a1',
+        colors: ['#b58900', '#cb4b16', '#dc322f', '#d33682', '#268bd2']
+    },
+    'solarized-light': {
+        label: 'Solarized Light',
+        mode: 'light',
+        swatchBg: '#fdf6e3',
+        swatchText: '#586e75',
+        colors: ['#b58900', '#cb4b16', '#dc322f', '#d33682', '#268bd2']
+    }
+};
+
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
 
     if (themeToggle) {
-        const dark = theme === 'dark';
-        themeToggle.setAttribute('aria-pressed', String(dark));
-        themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        const isDark = (THEMES[theme] && THEMES[theme].mode) === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
     }
+
+    document.querySelectorAll('.palette-option').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.theme === theme));
+    });
 }
 
 function storedTheme() {
     try {
         const value = localStorage.getItem(THEME_KEY);
-        return value === 'light' || value === 'dark' ? value : null;
+        return value && Object.prototype.hasOwnProperty.call(THEMES, value) ? value : null;
     } catch (err) {
         return null;
     }
 }
 
-applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+applyTheme(storedTheme() || (document.documentElement.dataset.theme || 'light'));
 
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        const current = document.documentElement.dataset.theme;
+        const currentMode = (THEMES[current] && THEMES[current].mode) || 'light';
+        const next = currentMode === 'dark' ? 'light' : 'dark';
         applyTheme(next);
 
         try {
@@ -75,6 +133,65 @@ if (themeToggle) {
 systemTheme.addEventListener('change', (e) => {
     if (!storedTheme()) applyTheme(e.matches ? 'dark' : 'light');
 });
+
+window.addEventListener('storage', (e) => {
+    if (e.key === THEME_KEY && e.newValue && THEMES[e.newValue]) {
+        applyTheme(e.newValue);
+    }
+});
+
+function buildPaletteOptions() {
+    const container = document.getElementById('palette-options');
+    if (!container) return;
+
+    Object.keys(THEMES).forEach(name => {
+        const theme = THEMES[name];
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'palette-option';
+        button.dataset.theme = name;
+        button.style.setProperty('--swatch-bg', theme.swatchBg);
+        button.style.setProperty('--swatch-text', theme.swatchText);
+        button.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === name));
+
+        const dots = document.createElement('span');
+        dots.className = 'palette-dots';
+        theme.colors.slice(0, 3).forEach(color => {
+            const dot = document.createElement('span');
+            dot.style.backgroundColor = color;
+            dots.appendChild(dot);
+        });
+
+        const label = document.createElement('span');
+        label.textContent = theme.label;
+
+        button.append(dots, label);
+
+        button.addEventListener('click', () => {
+            applyTheme(name);
+            try {
+                localStorage.setItem(THEME_KEY, name);
+            } catch (err) {
+                showToast('Could not save the theme in this browser');
+            }
+        });
+
+        container.appendChild(button);
+    });
+
+    const resetBtn = document.getElementById('reset-theme');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            try { localStorage.removeItem(THEME_KEY); } catch (err) {}
+            const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            applyTheme(system);
+            showToast('Theme reset to system default');
+        });
+    }
+}
+
+buildPaletteOptions();
 
 const MOBILE_QUERY = '(max-width: 640px)';
 const siteHeader = document.querySelector('header');
@@ -1578,7 +1695,7 @@ function updateProgress() {
     const { percent } = getProgress();
 
     progressFill.style.width = percent + '%';
-    progressText.textContent = percent + '% complete';
+    progressText.textContent = percent + ' complete';
 }
 
 function render() {
@@ -1598,27 +1715,23 @@ function render() {
         card.setAttribute('draggable', 'true');
 
         const tagHtml = (task.tags && task.tags.length)
-            ? `<div class="task-tags">${task.tags.map(tag => `<span class="task-tag">${escapeHtml(tag)}</span>`).join('')}</div>`
+            ? task.tags.map(tag => `<span class="task-tag">${escapeHtml(tag)}</span>`).join('')
             : '';
-
-        const descHtml = task.description
-            ? `<p class="task-description">${escapeHtml(task.description)}</p>`
-            : '';
-
-        const dueHtml = task.due_date
-            ? `<span class="task-due ${isOverdue(task) ? 'overdue' : ''}">Due ${escapeHtml(task.due_date)}</span>`
-            : '';
-
-        const priorityHtml = `<span class="task-priority priority-${task.priority}">${task.priority}</span>`;
 
         card.innerHTML = `
-            <p class="task-title">${escapeHtml(task.title)}</p>
-            <p class="task-meta">${escapeHtml(task.assignee)} · ${task.weight}%</p>
-            ${descHtml}
-            <div class="task-badges">${priorityHtml}${dueHtml}</div>
-            ${tagHtml}
-            <div class="task-buttons">
-                ${STATUS_BUTTONS[task.status]}
+            <div class="task-card-header">
+                <span class="task-title">${escapeHtml(task.title)}</span>
+                <span class="task-weight">${task.weight}%</span>
+            </div>
+            <div class="task-meta">
+                <span class="task-assignee">@${escapeHtml(task.assignee)}</span>
+                ${task.priority !== 'medium' ? `<span class="task-priority priority-${task.priority}">${task.priority}</span>` : ''}
+                ${task.due_date ? `<span class="task-due${isOverdue(task) ? ' overdue' : ''}">${task.due_date}</span>` : ''}
+            </div>
+            ${task.description ? `<p class="task-description">${escapeHtml(task.description)}</p>` : ''}
+            ${tagHtml ? `<div class="task-tags">${tagHtml}</div>` : ''}
+            <div class="task-card-actions">
+                ${STATUS_BUTTONS[task.status] || ''}
                 <button type="button" class="btn-edit" data-action="edit">Edit</button>
                 <button type="button" class="btn-delete" data-action="delete">Delete</button>
             </div>
@@ -1628,14 +1741,12 @@ function render() {
     });
 
     updateProgress();
-    updateWeightHint();
     updateAssigneeFilter();
     updateAssigneeSummary();
+    updateWeightHint();
 }
 
-if (form && titleInput && assigneeInput && weightInput && submitButton && cancelButton
-    && weightHint && boardColumns && progressFill && progressText
-    && dialog && dialogMessage && dialogActions) {
+if (form) {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
@@ -1643,63 +1754,76 @@ if (form && titleInput && assigneeInput && weightInput && submitButton && cancel
         const assignee = assigneeInput.value.trim();
         const weight = parseInt(weightInput.value, 10);
 
-        if (!title || !assignee || !weight) return;
+        if (!title) {
+            showToast('Task title is required');
+            titleInput.focus();
+            return;
+        }
 
-        const limit = getWeightLimit();
+        if (!assignee) {
+            showToast('Assignee is required');
+            assigneeInput.focus();
+            return;
+        }
 
-        if (weight > limit) {
-            showToast(limit > 0
-                ? `Only ${limit}% of the weight is left`
-                : 'No weight left. Edit or delete a task first.');
+        if (!Number.isInteger(weight) || weight < 1 || weight > 100) {
+            showToast('Weight must be a whole number from 1 to 100');
             weightInput.focus();
             return;
         }
 
-        const description = descriptionInput ? descriptionInput.value.trim() : '';
-        const dueDate = dueDateInput ? dueDateInput.value : '';
-        const priority = priorityInput ? priorityInput.value : 'medium';
-        const tags = tagsInput
-            ? tagsInput.value.split(',').map(t => t.trim()).filter(Boolean)
-            : [];
+        const limit = getWeightLimit();
+        if (weight > limit) {
+            showToast(limit > 0 ? `Only ${limit}% of the weight is left` : 'No weight left');
+            weightInput.focus();
+            return;
+        }
+
+        const data = {
+            title,
+            assignee,
+            weight,
+            description: descriptionInput ? descriptionInput.value.trim() : '',
+            due_date: dueDateInput ? dueDateInput.value : '',
+            priority: priorityInput ? priorityInput.value : 'medium',
+            tags: tagsInput ? parseTags(tagsInput.value) : []
+        };
 
         if (editingId) {
             const task = tasks.find(t => t.id === editingId);
-
             if (task) {
-                task.title = title;
-                task.assignee = assignee;
-                task.weight = weight;
-                task.description = description;
-                task.due_date = dueDate;
-                task.priority = PRIORITIES.includes(priority) ? priority : 'medium';
-                task.tags = tags;
+                Object.assign(task, data);
+                showToast('Task updated');
             }
-
             stopEditing();
         } else {
-            tasks.push(newTask({ title, assignee, weight, description, due_date: dueDate, priority, tags }));
+            tasks.push(newTask(data));
+            showToast('Task added');
             form.reset();
+            if (priorityInput) priorityInput.value = 'medium';
         }
 
-        titleInput.focus();
         commit();
+        titleInput.focus();
     });
+}
 
+if (cancelButton) {
     cancelButton.addEventListener('click', stopEditing);
+}
 
-    form.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && editingId) stopEditing();
-    });
+if (boardColumns) {
+    boardColumns.addEventListener('click', async (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
 
-    boardColumns.addEventListener('click', (e) => {
-        const button = e.target.closest('button[data-action]');
-        if (!button) return;
+        const card = actionBtn.closest('.task-card');
+        if (!card) return;
 
-        const card = button.closest('.task-card');
-        const task = card ? tasks.find(t => t.id === card.dataset.id) : null;
+        const task = tasks.find(t => t.id === card.dataset.id);
         if (!task) return;
 
-        const action = button.dataset.action;
+        const action = actionBtn.dataset.action;
 
         if (action === 'edit') {
             startEditing(task);
@@ -1707,82 +1831,51 @@ if (form && titleInput && assigneeInput && weightInput && submitButton && cancel
         }
 
         if (action === 'delete') {
-            removeTask(task);
+            await removeTask(task);
             return;
         }
 
-        const nextStatus = NEXT_STATUS[action];
-        if (!nextStatus) return;
-
-        moveTask(task, nextStatus);
-        commit();
+        const next = NEXT_STATUS[action];
+        if (next && moveTask(task, next)) commit();
     });
 
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            searchQuery = searchInput.value.trim();
-            render();
-        });
-    }
-
-    if (assigneeFilter) {
-        assigneeFilter.addEventListener('change', () => {
-            filterAssignee = assigneeFilter.value;
-            render();
-        });
-    }
-
-    render();
-}
-
-let dragTaskId = null;
-
-if (boardColumns) {
     boardColumns.addEventListener('dragstart', (e) => {
         const card = e.target.closest('.task-card');
         if (!card) return;
-        dragTaskId = card.dataset.id;
-        card.classList.add('dragging');
+        e.dataTransfer.setData('text/plain', card.dataset.id);
         e.dataTransfer.effectAllowed = 'move';
-        try { e.dataTransfer.setData('text/plain', dragTaskId); } catch (err) {}
-    });
-
-    boardColumns.addEventListener('dragend', (e) => {
-        const card = e.target.closest('.task-card');
-        if (card) card.classList.remove('dragging');
-        boardColumns.querySelectorAll('.column.drag-over').forEach(c => c.classList.remove('drag-over'));
-        dragTaskId = null;
     });
 
     boardColumns.addEventListener('dragover', (e) => {
-        const column = e.target.closest('.column');
-        if (!column || !dragTaskId) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        boardColumns.querySelectorAll('.column.drag-over').forEach(c => {
-            if (c !== column) c.classList.remove('drag-over');
-        });
-        column.classList.add('drag-over');
-    });
-
-    boardColumns.addEventListener('dragleave', (e) => {
-        const column = e.target.closest('.column');
-        if (!column) return;
-        if (e.relatedTarget && column.contains(e.relatedTarget)) return;
-        column.classList.remove('drag-over');
+        if (e.target.closest('.column')) e.preventDefault();
     });
 
     boardColumns.addEventListener('drop', (e) => {
-        e.preventDefault();
         const column = e.target.closest('.column');
-        if (!column || !dragTaskId) return;
+        if (!column) return;
 
-        column.classList.remove('drag-over');
+        e.preventDefault();
 
-        const task = tasks.find(t => t.id === dragTaskId);
+        const id = e.dataTransfer.getData('text/plain');
+        const task = tasks.find(t => t.id === id);
         if (!task) return;
 
-        if (moveTask(task, column.dataset.status)) commit();
+        const next = column.dataset.status;
+        if (next && moveTask(task, next)) commit();
+    });
+}
+
+if (searchInput) {
+    searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.trim();
+        render();
+    });
+}
+
+if (assigneeFilter) {
+    assigneeFilter.addEventListener('change', () => {
+        filterAssignee = assigneeFilter.value;
+        render();
     });
 }
 
@@ -1791,51 +1884,56 @@ const importInput = document.getElementById('import-json');
 const resetBtn = document.getElementById('reset-data');
 
 if (exportBtn) {
-    exportBtn.addEventListener('click', downloadExport);
+    exportBtn.addEventListener('click', () => {
+        const name = downloadExport();
+        showToast(`Downloaded ${name}`);
+    });
 }
 
 if (importInput) {
-    importInput.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
+    importInput.addEventListener('change', async () => {
+        const file = importInput.files[0];
+        importInput.value = '';
         if (!file) return;
 
         try {
             const { imported, skipped } = await parseImportFile(file);
-            let mode = 'replace';
 
             if (tasks.length) {
-                mode = await askChoice(
-                    `You have ${tasks.length} task${tasks.length === 1 ? '' : 's'} on the board. `
-                    + `What should happen with the ${imported.length} imported?`,
+                const choice = await askChoice(
+                    `You have ${plural(tasks.length, 'task')}. What should happen with the ${imported.length} imported?`,
                     [
                         { label: 'Cancel', value: 'cancel' },
-                        { label: 'Merge', value: 'merge', kind: 'primary' },
+                        { label: 'Merge', value: 'merge' },
                         { label: 'Replace all', value: 'replace', kind: 'danger' }
                     ]
                 );
+
+                if (choice === 'cancel') return;
+                applyImport(imported, choice);
+            } else {
+                applyImport(imported, 'replace');
             }
 
-            if (mode === 'cancel') return;
-
-            if (editingId) stopEditing();
-
-            applyImport(imported, mode);
             showToast(importSummary(imported.length, skipped));
         } catch (err) {
             showToast(err.message);
-        } finally {
-            importInput.value = '';
         }
     });
 }
 
 if (resetBtn) {
     resetBtn.addEventListener('click', async () => {
+        if (!tasks.length) {
+            showToast('The board is already empty');
+            return;
+        }
+
         const choice = await askChoice(
-            'Reset all data? This removes every task from this browser and cannot be undone. Export a JSON backup first if you need it.',
+            `Remove all ${plural(tasks.length, 'task')} from this browser? This cannot be undone.`,
             [
                 { label: 'Cancel', value: 'cancel' },
-                { label: 'Reset everything', value: 'reset', kind: 'danger' }
+                { label: 'Reset data', value: 'reset', kind: 'danger' }
             ]
         );
 
@@ -1843,45 +1941,13 @@ if (resetBtn) {
 
         try {
             localStorage.removeItem(STORAGE_KEY);
-        } catch (err) {
-            showToast('Could not clear local data');
-            return;
-        }
+        } catch (err) {}
 
         tasks.length = 0;
-
-        if (editingId) stopEditing();
-
-        if (searchInput) {
-            searchInput.value = '';
-            searchQuery = '';
-        }
-
-        if (assigneeFilter) {
-            assigneeFilter.value = '';
-            filterAssignee = '';
-        }
-
+        stopEditing();
         commit();
-        showToast('All local data has been removed');
+        showToast('All tasks removed');
     });
 }
 
-const docsLinks = document.querySelectorAll('.docs-nav a[href^="#"]');
-
-if (docsLinks.length && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-
-            docsLinks.forEach(link => {
-                link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
-            });
-        });
-    }, { rootMargin: '-10% 0px -75% 0px' });
-
-    docsLinks.forEach(link => {
-        const section = document.getElementById(link.getAttribute('href').slice(1));
-        if (section) observer.observe(section);
-    });
-}
+render();
