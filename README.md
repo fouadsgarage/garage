@@ -40,7 +40,9 @@ One repository, one GitHub Pages site, several independent tools.
 | Garage Flow docs | `https://fouadsgarage.github.io/garage/flow/` |
 | Garage Flow tasks | `https://fouadsgarage.github.io/garage/flow/tasks` |
 | Garage Flow terminal | `https://fouadsgarage.github.io/garage/flow/terminal` |
+| Garage Flow themes | `https://fouadsgarage.github.io/garage/flow/themes` |
 | Garage GYM | `https://fouadsgarage.github.io/garage/gym/` |
+| Garage GYM themes | `https://fouadsgarage.github.io/garage/gym/themes` |
 
 ---
 
@@ -75,10 +77,34 @@ Most tools are heavy, cloud-locked, and require a server. **Garage is the opposi
 | Garage Flow | `garage-flow-tasks`, `garage-flow-backups`, `garage-flow-theme` |
 | Garage GYM | `garage-gym-data`, `garage-gym-day`, `garage-gym-theme` |
 
-All apps support a light and a dark theme. The first visit follows your system setting, and the header button switches it.
+All apps support a light and a dark theme, plus the extra color palettes listed below. The first visit follows your system setting, and the header button switches between light and dark.
 
 > [!IMPORTANT]
 > Auto-save keeps your data in this browser only. **Export the JSON file regularly** and commit it to your repo — that is your real backup.
+
+---
+
+## Themes
+
+Both Garage Flow and Garage GYM include a dedicated **Themes** page where you can pick a color palette. The choice is saved in this browser, and every page of that app follows it.
+
+| Palette | Mode | Available in |
+|---|---|---|
+| Light | light | Garage Flow, Garage GYM |
+| Dark | dark | Garage Flow, Garage GYM |
+| Dracula | dark | Garage Flow, Garage GYM |
+| Nord | dark | Garage Flow, Garage GYM |
+| Monokai | dark | Garage Flow, Garage GYM |
+| Solarized Dark | dark | Garage Flow, Garage GYM |
+| Solarized Light | light | Garage Flow, Garage GYM |
+
+| Behavior | Details |
+|---|---|
+| Open the Themes page | Use the **Themes** link in the header of Garage Flow or Garage GYM |
+| Reset to system default | A button on the Themes page clears your saved choice and follows your system again |
+| Header button | Toggles between Light and Dark based on the current palette's mode |
+| Cross-tab sync | Changing the palette in one tab updates any other open tab of the same app |
+| Storage | The palette name is stored under the app's own theme key (`garage-flow-theme` or `garage-gym-theme`) |
 
 ---
 
@@ -117,7 +143,7 @@ Prefer the keyboard? The built-in **terminal** works on the same board: add and 
 | **Confirmed Deletes** | `rm`, `reset` and `restore` ask `[y/N]` inside the terminal; `-y` skips the question |
 | **Local Backups** | Save named snapshots of the board in your browser (last 10 kept) and restore any of them |
 | **Burndown Chart** | A text chart of the weight still remaining per day, built from task history |
-| **Light & Dark Theme** | Follows your system and can be switched from the header |
+| **Light, Dark & Color Themes** | Follows your system, switches from the header, and offers a dedicated Themes page with Dracula, Nord, Monokai and Solarized palettes |
 | **Built-in Documentation** | The Flow home page is a full user guide with a sticky table of contents |
 | **Share Button** | Copy the page URL to your clipboard instantly |
 | **Fully Responsive** | Works on desktop, tablet, and mobile |
@@ -196,6 +222,19 @@ Every task records the four key moments of its lifecycle, saved in the JSON expo
 | Auto-save | Tasks are kept in your browser's local storage after every change |
 | Local backups | `backup` saves snapshots in the same browser storage, so clearing site data removes them too |
 | Reset | The **Reset data** button and the `reset` command wipe every task from this browser after a confirmation. Local backups are kept |
+
+## Flow Themes
+
+Garage Flow ships with a dedicated **Themes** page at `/garage/flow/themes`. It lists every available palette, marks the active one, and lets you reset to the system default.
+
+| Element | Behavior |
+|---|---|
+| Themes link | Shown in the header of the Docs, Tasks and Terminal pages |
+| Palette cards | One button per palette, each showing its label and a row of sample colors |
+| Active marker | The current palette is highlighted with an accent border |
+| Reset button | Clears the saved choice and follows your system light or dark preference |
+| Cross-tab sync | Changing the palette in one tab updates any other open tab of Garage Flow |
+| Header toggle | Switches only between Light and Dark; color palettes are chosen from the Themes page |
 
 ## Flow JSON Format
 
@@ -361,7 +400,7 @@ Garage GYM is a local home workout tracker. Add exercises to a day, set the reps
 | **JSON Export / Import** | Save and load your history as a single JSON file |
 | **Safe Import** | Invalid exercises are skipped and counted; with existing data you confirm before merging |
 | **Reset Data** | Clears every exercise from this browser after a confirmation |
-| **Light & Dark Theme** | Follows your system and can be switched from the header |
+| **Light, Dark & Color Themes** | Follows your system, switches from the header, and offers a dedicated Themes page with Dracula, Nord, Monokai and Solarized palettes |
 | **Fully Responsive** | Works on desktop, tablet, and mobile |
 
 ## How It Works
@@ -374,6 +413,19 @@ Garage GYM is a local home workout tracker. Add exercises to a day, set the reps
 5. Keep the file with your notes or commit it to a repo
 6. To restore or merge your history, import the file
 ```
+
+## GYM Themes
+
+Garage GYM ships with a dedicated **Themes** page at `/garage/gym/themes`. It lists every available palette, marks the active one, and lets you reset to the system default.
+
+| Element | Behavior |
+|---|---|
+| Themes link | Shown in the header of the main app page |
+| Palette cards | One button per palette, each showing its label and a row of sample colors |
+| Active marker | The current palette is highlighted with an accent border |
+| Reset button | Clears the saved choice and follows your system light or dark preference |
+| Cross-tab sync | Changing the palette in one tab updates any other open tab of Garage GYM |
+| Header toggle | Switches only between Light and Dark; color palettes are chosen from the Themes page |
 
 ## GYM JSON Format
 
@@ -453,6 +505,7 @@ garage/
 │   ├── index.html
 │   ├── tasks.html
 │   ├── terminal.html
+│   ├── themes.html
 │   └── dashboard/
 │       └── assets/
 │           ├── engines/
@@ -471,6 +524,7 @@ garage/
 │               └── style.css
 └── gym/
     ├── index.html
+    ├── themes.html
     └── dashboard/
         └── assets/
             ├── engines/
