@@ -10,6 +10,58 @@
 
     const mobileView = window.matchMedia('(max-width: 640px)');
 
+    const THEMES = {
+        light: {
+            label: 'Light',
+            mode: 'light',
+            swatchBg: '#fafafa',
+            swatchText: '#18181b',
+            colors: ['#4f7bff', '#22c55e', '#e8a317', '#dc3a3a', '#8250df']
+        },
+        dark: {
+            label: 'Dark',
+            mode: 'dark',
+            swatchBg: '#0b0b0d',
+            swatchText: '#f4f4f5',
+            colors: ['#7a9cff', '#4ade80', '#f59e0b', '#f87171', '#bc8cff']
+        },
+        dracula: {
+            label: 'Dracula',
+            mode: 'dark',
+            swatchBg: '#282a36',
+            swatchText: '#f8f8f2',
+            colors: ['#8be9fd', '#50fa7b', '#ffb86c', '#ff79c6', '#bd93f9']
+        },
+        nord: {
+            label: 'Nord',
+            mode: 'dark',
+            swatchBg: '#2e3440',
+            swatchText: '#eceff4',
+            colors: ['#88c0d0', '#81a1c1', '#a3be8c', '#ebcb8b', '#b48ead']
+        },
+        monokai: {
+            label: 'Monokai',
+            mode: 'dark',
+            swatchBg: '#272822',
+            swatchText: '#f8f8f2',
+            colors: ['#f92672', '#a6e22e', '#66d9ef', '#fd971f', '#ae81ff']
+        },
+        'solarized-dark': {
+            label: 'Solarized Dark',
+            mode: 'dark',
+            swatchBg: '#002b36',
+            swatchText: '#93a1a1',
+            colors: ['#b58900', '#cb4b16', '#dc322f', '#d33682', '#268bd2']
+        },
+        'solarized-light': {
+            label: 'Solarized Light',
+            mode: 'light',
+            swatchBg: '#fdf6e3',
+            swatchText: '#586e75',
+            colors: ['#b58900', '#cb4b16', '#dc322f', '#d33682', '#268bd2']
+        }
+    };
+
     const els = {
         header: $('header'),
         menuToggle: $('#menu-toggle'),
@@ -32,6 +84,8 @@
         themeToggle: $('#theme-toggle'),
         toast: $('#toast'),
         dialog: $('#confirm-dialog'),
+        paletteOptions: $('#palette-options'),
+        resetThemeBtn: $('#reset-theme')
     };
 
     let state = { version: FILE_VERSION, exercises: [] };
@@ -92,6 +146,7 @@
     }
 
     function showToast(msg) {
+        if (!els.toast) return;
         els.toast.textContent = msg;
         els.toast.classList.add('show');
         clearTimeout(showToast._t);
@@ -165,6 +220,7 @@
     }
 
     function rebuildDaySelect() {
+        if (!els.daySelect) return;
         const days = getAllDays();
         els.daySelect.innerHTML = '';
 
@@ -186,6 +242,7 @@
     }
 
     function getFilteredExercises() {
+        if (!els.filterText || !els.filterStatus) return [];
         const text = els.filterText.value.trim().toLowerCase();
         const status = els.filterStatus.value;
 
@@ -200,6 +257,7 @@
     }
 
     function updateDayMeta() {
+        if (!els.dayMeta) return;
         const dayExercises = state.exercises.filter((ex) => ex.date === activeDay);
         if (dayExercises.length === 0) {
             els.dayMeta.innerHTML = '';
@@ -213,6 +271,8 @@
     }
 
     function render() {
+        if (!els.tbody) return;
+
         rebuildDaySelect();
         updateDayMeta();
 
@@ -220,14 +280,14 @@
         els.tbody.innerHTML = '';
 
         if (rows.length === 0) {
-            els.emptyMsg.style.display = 'block';
-            els.summary.innerHTML = '';
-            els.table.style.display = 'none';
+            if (els.emptyMsg) els.emptyMsg.style.display = 'block';
+            if (els.summary) els.summary.innerHTML = '';
+            if (els.table) els.table.style.display = 'none';
             return;
         }
 
-        els.emptyMsg.style.display = 'none';
-        els.table.style.display = '';
+        if (els.emptyMsg) els.emptyMsg.style.display = 'none';
+        if (els.table) els.table.style.display = '';
 
         rows.forEach((ex, index) => {
             const tr = document.createElement('tr');
@@ -253,6 +313,7 @@
     }
 
     function updateSummary(rows) {
+        if (!els.summary) return;
         const total = rows.length;
         const totalS = rows.reduce((sum, ex) => sum + totalSets(ex), 0);
         const doneAll = rows.filter((ex) => totalSets(ex) === 3).length;
@@ -338,11 +399,12 @@
     }
 
     function resetForm() {
+        if (!els.form) return;
         els.form.reset();
         editingId = null;
         els.form.classList.remove('editing');
         els.form.querySelector('button[type="submit"]').textContent = 'Add exercise';
-        els.date.value = activeDay || todayISO();
+        if (els.date) els.date.value = activeDay || todayISO();
     }
 
     function handleTbodyChange(e) {
@@ -553,16 +615,84 @@
     }
 
     function applyTheme(theme) {
-        document.documentElement.dataset.theme = theme;
-        const isDark = theme === 'dark';
-        els.themeToggle.setAttribute('aria-pressed', String(isDark));
-        els.themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+        const key = Object.prototype.hasOwnProperty.call(THEMES, theme) ? theme : 'light';
+        document.documentElement.dataset.theme = key;
+
+        if (els.themeToggle) {
+            const isDark = THEMES[key].mode === 'dark';
+            els.themeToggle.setAttribute('aria-pressed', String(isDark));
+            els.themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+        }
+
+        document.querySelectorAll('.palette-option').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.theme === key));
+        });
+    }
+
+    function storedTheme() {
+        try {
+            const value = localStorage.getItem(THEME_KEY);
+            return value && Object.prototype.hasOwnProperty.call(THEMES, value) ? value : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveTheme(theme) {
         try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
     }
 
     function handleThemeToggle() {
-        const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-        applyTheme(current === 'dark' ? 'light' : 'dark');
+        const current = document.documentElement.dataset.theme;
+        const currentMode = (THEMES[current] && THEMES[current].mode) || 'light';
+        const next = currentMode === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        saveTheme(next);
+    }
+
+    function buildPaletteOptions() {
+        if (!els.paletteOptions) return;
+
+        Object.keys(THEMES).forEach((name) => {
+            const theme = THEMES[name];
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'palette-option';
+            button.dataset.theme = name;
+            button.style.setProperty('--swatch-bg', theme.swatchBg);
+            button.style.setProperty('--swatch-text', theme.swatchText);
+            button.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === name));
+
+            const dots = document.createElement('span');
+            dots.className = 'palette-dots';
+            theme.colors.slice(0, 3).forEach((color) => {
+                const dot = document.createElement('span');
+                dot.style.backgroundColor = color;
+                dots.appendChild(dot);
+            });
+
+            const label = document.createElement('span');
+            label.textContent = theme.label;
+
+            button.append(dots, label);
+
+            button.addEventListener('click', () => {
+                applyTheme(name);
+                saveTheme(name);
+            });
+
+            els.paletteOptions.appendChild(button);
+        });
+
+        if (els.resetThemeBtn) {
+            els.resetThemeBtn.addEventListener('click', () => {
+                try { localStorage.removeItem(THEME_KEY); } catch (e) {}
+                const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                applyTheme(system);
+                showToast('Theme reset to system default');
+            });
+        }
     }
 
     function handleMenuToggle() {
@@ -588,7 +718,33 @@
         closeDialog(false);
     }
 
-    function bindEvents() {
+    function bindHeaderEvents() {
+        if (els.themeToggle) {
+            els.themeToggle.addEventListener('click', handleThemeToggle);
+        }
+
+        if (els.menuToggle && els.siteNav) {
+            els.menuToggle.addEventListener('click', handleMenuToggle);
+            document.addEventListener('click', handleDocumentClick);
+            mobileView.addEventListener('change', handleMobileChange);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (menuIsOpen()) {
+                setMenu(false);
+                els.menuToggle.focus();
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === THEME_KEY && e.newValue && THEMES[e.newValue]) {
+                applyTheme(e.newValue);
+            }
+        });
+    }
+
+    function bindBoardEvents() {
         els.form.addEventListener('submit', handleCreate);
         els.tbody.addEventListener('change', handleTbodyChange);
         els.tbody.addEventListener('click', handleTbodyClick);
@@ -598,13 +754,6 @@
         els.exportBtn.addEventListener('click', handleExport);
         els.importInput.addEventListener('change', handleImportInput);
         els.resetBtn.addEventListener('click', handleReset);
-        els.themeToggle.addEventListener('click', handleThemeToggle);
-
-        if (els.menuToggle && els.siteNav) {
-            els.menuToggle.addEventListener('click', handleMenuToggle);
-            document.addEventListener('click', handleDocumentClick);
-            mobileView.addEventListener('change', handleMobileChange);
-        }
 
         if (els.dialog) {
             els.dialog.addEventListener('click', handleDialogClick);
@@ -613,13 +762,6 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
-
-            if (menuIsOpen()) {
-                setMenu(false);
-                els.menuToggle.focus();
-                return;
-            }
-
             if (editingId) {
                 resetForm();
                 els.name.blur();
@@ -629,11 +771,19 @@
 
     function init() {
         loadState();
+
         const saved = loadSavedDay();
         activeDay = saved || todayISO();
-        bindEvents();
-        els.date.value = activeDay;
-        render();
+
+        buildPaletteOptions();
+        applyTheme(storedTheme() || (document.documentElement.dataset.theme || 'light'));
+        bindHeaderEvents();
+
+        if (els.form) {
+            bindBoardEvents();
+            if (els.date) els.date.value = activeDay;
+            render();
+        }
     }
 
     init();
