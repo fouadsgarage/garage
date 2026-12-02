@@ -82,6 +82,7 @@
         importInput: $('#import-input'),
         resetBtn: $('#reset-btn'),
         themeToggle: $('#theme-toggle'),
+        shareBtn: $('#share-btn'),
         toast: $('#toast'),
         dialog: $('#confirm-dialog'),
         paletteOptions: $('#palette-options'),
@@ -650,6 +651,31 @@
         saveTheme(next);
     }
 
+    function handleShare() {
+        const url = window.location.href;
+        const done = () => showToast('Link copied to clipboard');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+        } else {
+            fallbackCopy(url, done);
+        }
+    }
+
+    function fallbackCopy(text, done) {
+        try {
+            const input = document.createElement('input');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            done();
+        } catch (e) {
+            showToast('Could not copy link');
+        }
+    }
+
     function buildPaletteOptions() {
         if (!els.paletteOptions) return;
 
@@ -721,6 +747,13 @@
     function bindHeaderEvents() {
         if (els.themeToggle) {
             els.themeToggle.addEventListener('click', handleThemeToggle);
+        }
+
+        if (els.shareBtn) {
+            els.shareBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                handleShare();
+            });
         }
 
         if (els.menuToggle && els.siteNav) {
