@@ -2,13 +2,13 @@
 
 **Small tools that run entirely in your browser.**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-fouadsgarage.github.io%2Fgarage-2563eb?style=for-the-badge&logo=githubpages&logoColor=white)](https://fouadsgarage.github.io/garage/)
-[![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
-[![HTML](https://img.shields.io/badge/HTML-5-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[![CSS](https://img.shields.io/badge/CSS-3-1572b6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-f7df1e?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![JSON](https://img.shields.io/badge/State-JSON-000000?style=for-the-badge&logo=json&logoColor=white)](https://www.json.org/)
-[![GitHub Pages](https://img.shields.io/badge/Hosted_on-GitHub_Pages-181717?style=for-the-badge&logo=github&logoColor=white)](https://fouadsgarage.github.io/garage/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-fouadsgarage.github.io%2Fgarage-2563eb?style=flat&logo=githubpages&logoColor=white)](https://fouadsgarage.github.io/garage/)
+[![License](https://img.shields.io/badge/License-MIT-3b82f6?style=flat)](LICENSE)
+[![HTML](https://img.shields.io/badge/HTML-5-e34f26?style=flat&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS](https://img.shields.io/badge/CSS-3-1572b6?style=flat&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-f7df1e?style=flat&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![JSON](https://img.shields.io/badge/State-JSON-000000?style=flat&logo=json&logoColor=white)](https://www.json.org/)
+[![GitHub Pages](https://img.shields.io/badge/Hosted_on-GitHub_Pages-181717?style=flat&logo=github&logoColor=white)](https://fouadsgarage.github.io/garage/)
 
 ---
 
@@ -595,8 +595,8 @@ The **Ubuntu Font** is used under its own license (Ubuntu Font Licence 1.0), inc
 
 **Fouad Salehi**
 
-[![GitHub](https://img.shields.io/badge/GitHub-fouad--salehi-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/fouad-salehi)
-[![Organization](https://img.shields.io/badge/Org-fouadsgarage-2563eb?style=for-the-badge&logo=github&logoColor=white)](https://github.com/fouadsgarage)
+[![GitHub](https://img.shields.io/badge/GitHub-fouad--salehi-181717?style=flat&logo=github&logoColor=white)](https://github.com/fouad-salehi)
+[![Organization](https://img.shields.io/badge/Org-fouadsgarage-2563eb?style=flat&logo=github&logoColor=white)](https://github.com/fouadsgarage)
 
 ---
 
