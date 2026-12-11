@@ -100,6 +100,11 @@
                 <input type="text" id="name" name="name" placeholder="Exercise name (e.g. Push-ups)" required>
                 <input type="date" id="date" name="date" required>
                 <input type="number" id="reps" name="reps" placeholder="Reps" min="1" max="999">
+                <select id="unit" name="unit">
+                    <option value="reps">Reps</option>
+                    <option value="minutes">Minutes</option>
+                </select>
+                <input type="number" id="set-count" name="setCount" placeholder="Sets" min="1" max="6" value="3">
                 <button type="submit">Add exercise</button>
             </form>
 
@@ -132,6 +137,9 @@
                             <th>Set 1</th>
                             <th>Set 2</th>
                             <th>Set 3</th>
+                            <th>Set 4</th>
+                            <th>Set 5</th>
+                            <th>Set 6</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
