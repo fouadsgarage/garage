@@ -5,6 +5,7 @@
     const THEME_KEY = 'garage-gym-theme';
     const DAY_KEY = 'garage-gym-day';
     const FILE_VERSION = 1;
+    const MAX_SETS = 6;
 
     const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -70,6 +71,8 @@
         name: $('#name'),
         date: $('#date'),
         reps: $('#reps'),
+        unit: $('#unit'),
+        setCount: $('#set-count'),
         filterText: $('#filter-text'),
         filterStatus: $('#filter-status'),
         daySelect: $('#day-select'),
@@ -98,8 +101,36 @@
         return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
     }
 
+    function pad(n) {
+        return String(n).padStart(2, '0');
+    }
+
     function todayISO() {
-        return new Date().toISOString().slice(0, 10);
+        const d = new Date();
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+
+    function normalizeUnit(unit) {
+        return unit === 'minutes' ? 'minutes' : 'reps';
+    }
+
+    function normalizeSetCount(n) {
+        const v = Number(n);
+        if (!Number.isFinite(v)) return 3;
+        return Math.min(MAX_SETS, Math.max(1, Math.round(v)));
+    }
+
+    function setKeys(count) {
+        const keys = [];
+        for (let i = 1; i <= count; i++) keys.push('set' + i);
+        return keys;
+    }
+
+    function totalSets(ex) {
+        const count = normalizeSetCount(ex.setCount);
+        let done = 0;
+        setKeys(count).forEach((k) => { if (ex[k]) done++; });
+        return done;
     }
 
     function loadState() {
@@ -108,7 +139,11 @@
             if (!raw) return;
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.exercises)) {
-                state.exercises = parsed.exercises;
+                state.exercises = parsed.exercises.map((ex) => ({
+                    ...ex,
+                    unit: normalizeUnit(ex.unit),
+                    setCount: normalizeSetCount(ex.setCount)
+                }));
             }
         } catch (e) {}
     }
@@ -205,13 +240,9 @@
         if (iso === today) return 'Today';
         const y = new Date();
         y.setDate(y.getDate() - 1);
-        const yesterday = y.toISOString().slice(0, 10);
+        const yesterday = y.getFullYear() + '-' + pad(y.getMonth() + 1) + '-' + pad(y.getDate());
         if (iso === yesterday) return 'Yesterday';
         return '';
-    }
-
-    function totalSets(ex) {
-        return (ex.set1 ? 1 : 0) + (ex.set2 ? 1 : 0) + (ex.set3 ? 1 : 0);
     }
 
     function getAllDays() {
@@ -265,7 +296,7 @@
             return;
         }
         const setsDone = dayExercises.reduce((sum, ex) => sum + totalSets(ex), 0);
-        const totalPossible = dayExercises.length * 3;
+        const totalPossible = dayExercises.reduce((sum, ex) => sum + normalizeSetCount(ex.setCount), 0);
         els.dayMeta.innerHTML =
             `<strong>${dayExercises.length}</strong> exercise${dayExercises.length === 1 ? '' : 's'} · ` +
             `<strong>${setsDone}</strong> / ${totalPossible} sets done`;
@@ -293,13 +324,26 @@
         rows.forEach((ex, index) => {
             const tr = document.createElement('tr');
             tr.dataset.id = ex.id;
+            const count = normalizeSetCount(ex.setCount);
+            const unit = normalizeUnit(ex.unit);
+            const repsLabel = ex.reps != null
+                ? escapeHtml(String(ex.reps)) + ' ' + (unit === 'minutes' ? 'min' : 'reps')
+                : '—';
+
+            let setCells = '';
+            for (let i = 1; i <= MAX_SETS; i++) {
+                if (i <= count) {
+                    setCells += `<td class="cell-set"><input type="checkbox" data-set="set${i}" ${ex['set' + i] ? 'checked' : ''} aria-label="Set ${i} done"></td>`;
+                } else {
+                    setCells += `<td class="cell-set cell-set-empty"></td>`;
+                }
+            }
+
             tr.innerHTML = `
                 <td>${index + 1}</td>
                 <td class="cell-name" title="${escapeAttr(ex.name)}">${escapeHtml(ex.name)}</td>
-                <td class="cell-reps">${ex.reps != null ? escapeHtml(String(ex.reps)) : '—'}</td>
-                <td class="cell-set"><input type="checkbox" data-set="set1" ${ex.set1 ? 'checked' : ''} aria-label="Set 1 done"></td>
-                <td class="cell-set"><input type="checkbox" data-set="set2" ${ex.set2 ? 'checked' : ''} aria-label="Set 2 done"></td>
-                <td class="cell-set"><input type="checkbox" data-set="set3" ${ex.set3 ? 'checked' : ''} aria-label="Set 3 done"></td>
+                <td class="cell-reps">${repsLabel}</td>
+                ${setCells}
                 <td class="cell-actions">
                     <div class="row-buttons">
                         <button type="button" class="btn-row btn-edit" data-action="edit">Edit</button>
@@ -317,12 +361,13 @@
         if (!els.summary) return;
         const total = rows.length;
         const totalS = rows.reduce((sum, ex) => sum + totalSets(ex), 0);
-        const doneAll = rows.filter((ex) => totalSets(ex) === 3).length;
+        const totalPossible = rows.reduce((sum, ex) => sum + normalizeSetCount(ex.setCount), 0);
+        const doneAll = rows.filter((ex) => totalSets(ex) === normalizeSetCount(ex.setCount)).length;
 
         els.summary.innerHTML =
             `<strong>${total}</strong> exercise${total === 1 ? '' : 's'} on this day · ` +
-            `<strong>${totalS}</strong> of ${total * 3} sets done · ` +
-            `<strong>${doneAll}</strong> completed (3/3)`;
+            `<strong>${totalS}</strong> of ${totalPossible} sets done · ` +
+            `<strong>${doneAll}</strong> completed`;
     }
 
     function escapeHtml(str) {
@@ -341,6 +386,8 @@
         const name = els.name.value.trim();
         const date = els.date.value;
         const repsRaw = els.reps.value.trim();
+        const unit = normalizeUnit(els.unit.value);
+        const setCount = normalizeSetCount(els.setCount.value);
 
         if (!name) {
             showToast('Please enter an exercise name');
@@ -356,12 +403,12 @@
         let reps = null;
         if (repsRaw !== '') {
             const n = Number(repsRaw);
-            if (!Number.isFinite(n) || n <= 0 || !Number.isInteger(n)) {
-                showToast('Reps must be a positive whole number');
+            if (!Number.isFinite(n) || n <= 0) {
+                showToast(unit === 'minutes' ? 'Minutes must be positive' : 'Reps must be positive');
                 els.reps.focus();
                 return;
             }
-            reps = n;
+            reps = unit === 'minutes' ? n : Math.round(n);
         }
 
         if (editingId) {
@@ -370,6 +417,9 @@
                 ex.name = name;
                 ex.date = date;
                 ex.reps = reps;
+                ex.unit = unit;
+                ex.setCount = setCount;
+                for (let i = setCount + 1; i <= MAX_SETS; i++) ex['set' + i] = false;
                 activeDay = date;
                 saveSavedDay(activeDay);
             }
@@ -378,16 +428,17 @@
             els.form.querySelector('button[type="submit"]').textContent = 'Add exercise';
             showToast('Exercise updated');
         } else {
-            state.exercises.push({
+            const ex = {
                 id: uid(),
                 name,
                 date,
                 reps,
-                set1: false,
-                set2: false,
-                set3: false,
+                unit,
+                setCount,
                 createdAt: new Date().toISOString(),
-            });
+            };
+            for (let i = 1; i <= MAX_SETS; i++) ex['set' + i] = false;
+            state.exercises.push(ex);
             activeDay = date;
             saveSavedDay(activeDay);
             showToast('Exercise added');
@@ -405,6 +456,8 @@
         editingId = null;
         els.form.classList.remove('editing');
         els.form.querySelector('button[type="submit"]').textContent = 'Add exercise';
+        if (els.unit) els.unit.value = 'reps';
+        if (els.setCount) els.setCount.value = '3';
         if (els.date) els.date.value = activeDay || todayISO();
     }
 
@@ -439,6 +492,8 @@
             els.name.value = ex.name;
             els.date.value = ex.date;
             els.reps.value = ex.reps != null ? String(ex.reps) : '';
+            els.unit.value = normalizeUnit(ex.unit);
+            els.setCount.value = String(normalizeSetCount(ex.setCount));
             els.form.classList.add('editing');
             els.form.querySelector('button[type="submit"]').textContent = 'Save exercise';
             els.name.focus();
@@ -470,16 +525,19 @@
                 name: 'Garage GYM',
                 updated_at: new Date().toISOString(),
             },
-            exercises: state.exercises.map((ex) => ({
-                id: ex.id,
-                name: ex.name,
-                date: ex.date,
-                reps: ex.reps,
-                set1: !!ex.set1,
-                set2: !!ex.set2,
-                set3: !!ex.set3,
-                createdAt: ex.createdAt,
-            })),
+            exercises: state.exercises.map((ex) => {
+                const out = {
+                    id: ex.id,
+                    name: ex.name,
+                    date: ex.date,
+                    reps: ex.reps,
+                    unit: normalizeUnit(ex.unit),
+                    setCount: normalizeSetCount(ex.setCount),
+                    createdAt: ex.createdAt,
+                };
+                for (let i = 1; i <= MAX_SETS; i++) out['set' + i] = !!ex['set' + i];
+                return out;
+            }),
         };
 
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -504,21 +562,25 @@
         let reps = null;
         if (raw.reps !== null && raw.reps !== undefined) {
             const n = Number(raw.reps);
-            if (Number.isFinite(n) && n > 0 && Number.isInteger(n)) reps = n;
+            if (Number.isFinite(n) && n > 0) reps = n;
         }
 
-        return {
+        const unit = normalizeUnit(raw.unit);
+        const setCount = normalizeSetCount(raw.setCount);
+
+        const out = {
             id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
             name,
             date,
             reps,
-            set1: !!raw.set1,
-            set2: !!raw.set2,
-            set3: !!raw.set3,
+            unit,
+            setCount,
             createdAt: typeof raw.createdAt === 'string' && raw.createdAt
                 ? raw.createdAt
                 : new Date().toISOString(),
         };
+        for (let i = 1; i <= MAX_SETS; i++) out['set' + i] = !!raw['set' + i];
+        return out;
     }
 
     function handleImportFile(file) {
@@ -763,7 +825,7 @@
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Escape') return;
+            if (e.key !== 'Escape') return;getAllDays
             if (menuIsOpen()) {
                 setMenu(false);
                 els.menuToggle.focus();
