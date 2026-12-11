@@ -469,6 +469,20 @@ main article .welcome-message p {
 .workout-create input[type="date"] { flex: 0 0 160px; }
 .workout-create input[type="number"] { flex: 0 0 100px; }
 
+.workout-create input#set-count { flex: 0 0 70px; }
+
+.workout-create select#unit {
+    flex: 0 0 100px;
+    height: var(--control-h);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 0 8px;
+    font-size: 13px;
+    color: var(--text);
+    background-color: var(--muted);
+    transition: border-color var(--ease), background-color var(--ease), box-shadow var(--ease);
+}
+
 .workout-create input[type="date"],
 .workout-create input[type="number"],
 .workout-filters input[type="search"] {
@@ -484,6 +498,7 @@ main article .welcome-message p {
 .workout-filters input::placeholder { color: var(--text-4); }
 
 .workout-create input:focus,
+.workout-create select#unit:focus,
 .workout-filters input:focus,
 .workout-filters select:focus {
     outline: none;
@@ -648,6 +663,10 @@ main article .welcome-message p {
     cursor: pointer;
     accent-color: var(--accent);
     vertical-align: middle;
+}
+
+#workout-table td.cell-set-empty {
+    background-color: transparent;
 }
 
 #workout-table td.cell-actions { width: 140px; }
@@ -911,6 +930,8 @@ footer p a {
     .workout-create input,
     .workout-create input[type="date"],
     .workout-create input[type="number"],
+    .workout-create select#unit,
+    .workout-create input#set-count,
     .workout-filters input,
     .workout-filters input[type="search"],
     .workout-filters select {
